@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en"{% if initial_theme %} data-theme="{{ initial_theme }}"{% endif %}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:;">
+<title>Unwrapped · {{ title }}</title>
+<style>{{ css }}</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="banner">
+    <span>Personal listening data. This file stays on your computer unless you share it.</span>
+    <button type="button" id="theme">Theme</button>
+  </div>
+  <header class="mast">
+    <p class="kicker">Unwrapped · {{ timezone }}</p>
+    <h1>{{ title }}</h1>
+    <p class="lede">Listening time is measured from imported history. Rankings from Spotify’s API are not play counts, and missing durations stay unknown.</p>
+    <p class="hero-number">{{ listening }}</p>
+    <p class="hero-caption">measured listening time</p>
+  </header>
+
+  <div class="stats">
+    {% for item in stats %}
+    <div class="stat"><span>{{ item.label }}</span><strong>{{ item.value }}</strong></div>
+    {% endfor %}
+  </div>
+
+  {% for note in notes %}
+  <p class="note">{{ note }}</p>
+  {% endfor %}
+
+  {% if artists %}
+  <section>
+    <h2>Artists</h2>
+    <p class="note">Time is attributed entirely to the album artist in the export, including tracks with featured artists.</p>
+    {% for artist in artists %}
+    <div class="rank">
+      <span class="meta">{{ artist.rank }}</span>
+      <div>
+        <b>{{ artist.name }}</b>
+        <div class="bar" aria-hidden="true"><i style="width: {{ artist.width }}%"></i></div>
+      </div>
+      <span class="meta">{{ artist.time }} · {{ artist.plays }} plays</span>
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if tracks %}
+  <section>
+    <h2>Tracks</h2>
+    <table>
+      <thead><tr><th>Track</th><th>Artist</th><th class="num">Time</th><th class="num">Plays</th></tr></thead>
+      <tbody>
+      {% for track in tracks %}
+        <tr>
+          <td>{{ track.name }}</td>
+          <td>{{ track.artist }}</td>
+          <td class="num">{{ track.time }}</td>
+          <td class="num">{{ track.plays }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% endif %}
+
+  {% if albums %}
+  <section>
+    <h2>Albums</h2>
+    <table>
+      <thead><tr><th>Album</th><th>Artist</th><th class="num">Time</th><th class="num">Tracks</th></tr></thead>
+      <tbody>
+      {% for album in albums %}
+        <tr>
+          <td>{{ album.name }}</td>
+          <td>{{ album.artist }}</td>
+          <td class="num">{{ album.time }}</td>
+          <td class="num">{{ album.tracks }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% endif %}
+
+  {% if monthly_chart %}
+  <section>
+    <h2>Months</h2>
+    <div class="chart">{{ monthly_chart }}</div>
+  </section>
+  {% endif %}
+
+  {% if years %}
+  <section>
+    <h2>Calendar</h2>
+    <p class="note">Each square is a local day. Days outside the recorded span are blank. Colour is measured listening time, not an estimate.</p>
+    {% for year in years %}
+      <h3>{{ year.year }}</h3>
+      <div class="heat-wrap">
+        <div class="heat" role="img" aria-label="Listening calendar for {{ year.year }}">
+          {% for week in year.weeks %}
+          <div class="week">
+            {% for cell in week %}
+            <span class="cell l{{ cell.level }}" {% if cell.label %}title="{{ cell.label }}"{% endif %}></span>
+            {% endfor %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+    <p class="legend"><span>Less</span><i class="cell l0"></i><i class="cell l1"></i><i class="cell l2"></i><i class="cell l3"></i><i class="cell l4"></i><span>More</span></p>
+  </section>
+  {% endif %}
+
+  {% if hourly_chart %}
+  <section>
+    <h2>Hours</h2>
+    <p class="note">The hour is the local hour of the recorded timestamp. A play that crosses midnight stays on the hour it was stamped.</p>
+    <div class="chart">{{ hourly_chart }}</div>
+  </section>
+  {% endif %}
+
+  <section class="split">
+    <div>
+      <h2>Week</h2>
+      <p>Weekdays <b>{{ weekday }}</b></p>
+      <p>Weekends <b>{{ weekend }}</b></p>
+    </div>
+    <div>
+      <h2>Streak</h2>
+      <p>{{ streak }}</p>
+      <p>{{ sessions }}</p>
+      {% if discovery %}<p>{{ discovery }}</p>{% endif %}
+    </div>
+  </section>
+
+  {% if yoy %}
+  <section>
+    <h2>Year over year</h2>
+    <p>{{ yoy }}</p>
+  </section>
+  {% endif %}
+
+  {% if platforms or countries %}
+  <section class="split">
+    {% if platforms %}
+    <div>
+      <h2>Platforms</h2>
+      <ul>{% for item in platforms %}<li>{{ item }}</li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+    {% if countries %}
+    <div>
+      <h2>Countries</h2>
+      <p class="note">Country is the value in the export, not a precise location.</p>
+      <ul>{% for item in countries %}<li>{{ item }}</li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {% if genres %}
+  <section>
+    <h2>Genres</h2>
+    {% for note in genre_notes %}<p class="note">{{ note }}</p>{% endfor %}
+    <ul>{% for item in genres %}<li>{{ item }}</li>{% endfor %}</ul>
+  </section>
+  {% elif genre_reason %}
+  <section>
+    <h2>Genres</h2>
+    <p class="note">{{ genre_reason }}</p>
+  </section>
+  {% endif %}
+
+  <footer>
+    <h2>Coverage and method</h2>
+    <ul class="method">
+      {% for item in method %}
+      <li>{{ item }}</li>
+      {% endfor %}
+    </ul>
+    <p>Generated {{ generated }}. Unwrapped is an independent project and is not affiliated with or endorsed by Spotify.</p>
+  </footer>
+</div>
+{% if plotly_js %}
+<script>{{ plotly_js }}</script>
+<script>
+function unwrappedTheme(mode) {
+  const dark = mode === "dark" || (mode === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  const ink = dark ? "#f3efe6" : "#1c1916";
+  const grid = dark ? "#2c2824" : "#e4ddd2";
+  document.querySelectorAll(".js-plotly-plot").forEach(function (node) {
+    if (!window.Plotly) return;
+    window.Plotly.relayout(node, {
+      paper_bgcolor: "rgba(0,0,0,0)",
+      plot_bgcolor: "rgba(0,0,0,0)",
+      "font.color": ink,
+      "xaxis.gridcolor": grid,
+      "yaxis.gridcolor": grid,
+      "xaxis.color": ink,
+      "yaxis.color": ink
+    });
+  });
+}
+let themeMode = {{ theme_mode | tojson }};
+unwrappedTheme(themeMode);
+document.getElementById("theme").addEventListener("click", function () {
+  themeMode = themeMode === "dark" ? "light" : "dark";
+  unwrappedTheme(themeMode);
+});
+if (themeMode === "auto") {
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () {
+    unwrappedTheme("auto");
+  });
+}
+</script>
+{% else %}
+<script>
+document.getElementById("theme").addEventListener("click", function () {
+  const root = document.documentElement;
+  root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+});
+</script>
+{% endif %}
+</body>
+</html>
