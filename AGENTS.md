@@ -1,6 +1,6 @@
 # Engineering notes for agents
 
-Unwrapped is a local-first listening-history toolkit. Read `PLAN.md` before changing behaviour. The public docs in `docs/` describe the contracts users rely on.
+Unwrapped is a local-first listening-history toolkit. The public docs in `docs/` describe the contracts users rely on.
 
 ## Rules that are easy to break
 

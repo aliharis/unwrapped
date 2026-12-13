@@ -1,8 +1,8 @@
 # Unwrapped
 
-Your listening history, on your terms.
+Your Spotify listening history, on your terms.
 
-Unwrapped is an open-source, local-first toolkit for exploring, analysing and exporting your music listening data. Like Spotify Wrapped, but available whenever you want, with data you actually own.
+Unwrapped is an open-source, local-first toolkit for exploring, analysing and exporting your Spotify listening data. It's like Spotify Wrapped, but available whenever you want, with data you actually own.
 
 Import the extended streaming history Spotify gives you, or optionally connect the Web API for the short window of recent plays it still exposes. Everything stays in a DuckDB file on your machine. There is no Unwrapped account and no telemetry.
 

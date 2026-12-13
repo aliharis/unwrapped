@@ -16,3 +16,6 @@ unwrapped-home/
 exports/
 .unwrapped/
 *.log
+
+# Generated reports (examples/report.html is tracked on purpose)
+/*.html
