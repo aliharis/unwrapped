@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Lint, types, tests, and package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - name: Install
+        run: uv sync --all-groups --frozen
+      - name: Format
+        run: uv run ruff format --check
+      - name: Lint
+        run: uv run ruff check
+      - name: Types
+        run: uv run mypy
+      - name: Tests
+        run: uv run pytest
+      - name: Build
+        run: uv build
+      - name: Wheel contains the package and report assets
+        run: |
+          python - << 'PY'
+          import zipfile
+          from pathlib import Path
+
+          wheels = sorted(Path("dist").glob("unwrapped-*.whl"))
+          if len(wheels) != 1:
+              raise SystemExit(f"expected one wheel, found {wheels}")
+          names = set(zipfile.ZipFile(wheels[0]).namelist())
+          required = [
+              "unwrapped/__init__.py",
+              "unwrapped/reporting/templates/report.html.j2",
+              "unwrapped/reporting/assets/report.css",
+              "unwrapped/storage/migrations/001_initial.sql",
+          ]
+          missing = [item for item in required if item not in names]
+          if missing:
+              raise SystemExit("wheel is missing: " + ", ".join(missing))
+          print(wheels[0].name)
+          PY
+      - name: Installed command runs
+        run: |
+          wheel="$(ls dist/unwrapped-*.whl)"
+          uvx --from "$wheel" unwrapped --version
+          uvx --from "$wheel" unwrapped --help >/dev/null
+
+  tests:
+    name: Tests (${{ matrix.os }} / Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.12", "3.13"]
+        exclude:
+          # The quality job already runs pytest on Ubuntu with Python 3.12.
+          - os: ubuntu-latest
+            python: "3.12"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: ${{ matrix.python }}
+          enable-cache: true
+      - name: Install
+        run: uv sync --all-groups --frozen
+      - name: Tests
+        run: uv run pytest
